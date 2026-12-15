@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Durable agent runtime · crash-safe agent workflows</title>
+    <meta
+      name="description"
+      content="Event-sourced durable execution for agent workflows: replay-based recovery, human approvals, idempotent side effects, retries and saga compensation."
+    />
+    <link rel="stylesheet" href="styles.css" />
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><text y='24' font-size='24'>◍</text></svg>" />
+  </head>
+  <body>
+    <header class="top">
+      <div class="brand">
+        <span class="mark">◍</span>
+        <h1>durable-agent-runtime</h1>
+        <span class="ver">v1.0</span>
+      </div>
+      <nav class="meta">
+        <span id="apiStatus" class="pill pill-wait">connecting</span>
+        <a href="https://github.com/princ09/durable-agent-runtime" target="_blank" rel="noopener">GitHub</a>
+        <a href="ARCHITECTURE.md">Architecture</a>
+        <a href="API.md">API</a>
+        <a href="DESIGN-NOTES.md">Design notes</a>
+      </nav>
+    </header>
+
+    <main>
+      <section class="lede">
+        <p>
+          Agents do work that cannot be re-run for free: they page someone, send a payout, publish a page. This runtime
+          makes a run <strong>crash-safe</strong>: every state change is an event in an append-only log, state is a pure
+          function of that log, and every side effect carries an idempotency key. Kill the process mid-run, replay the
+          log, and the run continues without paying twice.
+        </p>
+      </section>
+
+      <section class="card">
+        <div class="card-head">
+          <h2><span class="step">1</span> Start a run</h2>
+          <div class="controls">
+            <select id="workflow"></select>
+            <button id="newRun" class="primary">New run</button>
+          </div>
+        </div>
+        <p class="hint" id="workflowHint"></p>
+        <div class="runs" id="runs"></div>
+      </section>
+
+      <section class="card" id="runCard" hidden>
+        <div class="card-head">
+          <h2><span class="step">2</span> <span id="runTitle">Run</span></h2>
+          <div class="controls">
+            <button id="approve">Approve</button>
+            <button id="reject">Reject</button>
+            <button id="fail">Inject failure</button>
+            <button id="crash">Crash</button>
+            <button id="crashEffect">Crash after side effect</button>
+            <button id="recover" class="primary">Recover</button>
+          </div>
+        </div>
+        <div class="status-row" id="statusRow"></div>
+        <div class="steps" id="steps"></div>
+        <div class="split">
+          <div>
+            <h3 class="sub">Event log <span class="muted" id="eventCount"></span></h3>
+            <div class="log" id="log"></div>
+          </div>
+          <div>
+            <h3 class="sub">Side effects</h3>
+            <div class="effects" id="effects"></div>
+            <h3 class="sub">Compensations</h3>
+            <div class="effects" id="compensations"></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="card-head"><h2><span class="step">3</span> Why this is hard</h2></div>
+        <div class="how">
+          <div>
+            <h3>Crash between effect and record</h3>
+            <p>
+              The side effect reaches the outside world, then the process dies before the step is marked complete. On
+              recovery the step is still in flight, so it re-runs, and the idempotency key stops the second payout.
+              Use <em>Crash after side effect</em> then <em>Recover</em> to watch it happen.
+            </p>
+          </div>
+          <div>
+            <h3>Approvals as events</h3>
+            <p>
+              A step that needs a human pauses the run instead of holding a thread. The approval is written to the log,
+              so a restart does not forget that it was granted, and a rejection starts compensation.
+            </p>
+          </div>
+          <div>
+            <h3>Compensation, not rollback</h3>
+            <p>
+              Once a payout is out you cannot un-send it, you can only send the reverse. Completed steps run their
+              compensation in reverse order when a later step fails for good.
+            </p>
+          </div>
+        </div>
+        <div class="links">
+          <a href="https://github.com/princ09/durable-agent-runtime#readme">README</a>
+          <a href="ARCHITECTURE.md">ARCHITECTURE.md</a>
+          <a href="API.md">API.md</a>
+          <a href="SETUP.md">SETUP.md</a>
+          <a href="SAMPLES.md">SAMPLES.md</a>
+          <a href="EVALUATION.md">EVALUATION.md</a>
+          <a href="DESIGN-NOTES.md">DESIGN-NOTES.md</a>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      <span>durable agent runtime · event-sourced runs, approvals, idempotent effects, sagas</span>
+      <span id="apiBaseLabel"></span>
+    </footer>
+
+    <script src="app.js"></script>
+  </body>
+</html>
