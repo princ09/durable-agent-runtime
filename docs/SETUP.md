@@ -20,7 +20,7 @@ The server seeds one `incident-triage` run at boot so the dashboard has somethin
 npm test
 ```
 
-Seven tests, under a second, driving the engine by hand (no timers):
+Twelve tests (seven engine, five HTTP), under a second, driving the engine by hand (no timers):
 
 | Test | Proves |
 | --- | --- |

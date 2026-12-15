@@ -30,7 +30,7 @@ This project answers all three with one mechanism: an append-only event log that
 
 ```bash
 npm install
-npm test     # 7 tests, under a second
+npm test     # 12 tests, under a second
 npm start    # http://localhost:8080
 ```
 
